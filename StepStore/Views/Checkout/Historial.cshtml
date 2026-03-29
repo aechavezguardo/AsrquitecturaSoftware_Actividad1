@@ -1,0 +1,49 @@
+@model IEnumerable<StepStore.Models.Pedido>
+@{
+    ViewBag.Title = "Mis Pedidos";
+}
+
+<h2 class="ss-title mb-4">Mis Pedidos</h2>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <div style="font-size:4rem">📦</div>
+        <h4 class="mt-3 text-muted">Aún no tienes pedidos</h4>
+        <a href="@Url.Action("Index","Catalog")" class="btn ss-btn-primary mt-3">Explorar Catalogo</a>
+    </div>
+}
+else
+{
+    foreach (var p in Model)
+    {
+        <div class="ss-card mb-3">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <p class="fw-bold mb-0 ss-accent">@p.NumeroPedido</p>
+                    <p class="text-muted small mb-0">
+                        @p.FechaPedido.ToString("dd/MM/yyyy HH:mm") · @p.MetodoPago
+                    </p>
+                </div>
+                <div class="text-end">
+                    <span class="ss-estado-badge ss-estado-@p.Estado.Replace(" ","").ToLower()">@p.Estado</span>
+                    <p class="ss-price mt-1">$@p.Total.ToString("N0")</p>
+                </div>
+            </div>
+
+            <hr class="ss-divider" />
+
+            @foreach (var item in p.Items)
+            {
+                <div class="d-flex gap-2 align-items-center mb-1">
+                    <span>@(item.Producto.Icono ?? "")</span>
+                    <span>@(item.Producto.Nombre ?? "Producto")</span>
+                    <span class="text-muted small">· Talla @item.Talla · Color @item.Color · x@item.Cantidad</span>
+                    <span class="ms-auto fw-bold">$@item.Subtotal.ToString("N0")</span>
+                </div>
+            }
+
+            <p class="text-muted small mt-2 mb-0">@p.DireccionEntrega, @p.Ciudad</p>
+        </div>
+    }
+}

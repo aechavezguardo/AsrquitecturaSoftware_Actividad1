@@ -1,0 +1,52 @@
+@model StepStore.ViewModels.LoginViewModel
+@{
+    ViewBag.Title = "Iniciar Sesión";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="ss-card">
+            <h2 class="ss-title mb-1">Bienvenido</h2>
+            <p class="text-muted mb-4">Inicia sesion para continuar comprando</p>
+
+            @Html.ValidationSummary(true, "", new { @class = "ss-alert-danger p-3 rounded mb-3" })
+
+            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { @class = "needs-validation" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.ReturnUrl)
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Email, new { @class = "form-label ss-label" })
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control ss-input", placeholder = "correo@ejemplo.com", type = "email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "ss-val-msg" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Password, new { @class = "form-label ss-label" })
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control ss-input", placeholder = "••••••••" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "ss-val-msg" })
+                </div>
+
+                <div class="mb-4 form-check">
+                    @Html.CheckBoxFor(m => m.Recordarme, new { @class = "form-check-input" })
+                    @Html.LabelFor(m => m.Recordarme, "Recordarme", new { @class = "form-check-label ss-label" })
+                </div>
+
+                <button type="submit" class="btn ss-btn-primary w-100 py-2">Ingresar</button>
+            }
+
+            <hr class="ss-divider my-4" />
+
+            <p class="text-center text-muted mb-3">¿No tienes cuenta?
+                <a href="@Url.Action("Register","Account")" class="ss-link">Registrate gratis</a>
+            </p>
+
+            <div class="ss-demo-box">
+                <p class="mb-1"><strong>Cuentas de demostracion:</strong></p>
+                <p class="mb-0">🔧 Admin: <code>admin@stepstore.com</code> / <code>admin123</code></p>
+                <p class="mb-0">👤 Cliente: <code>carlos@demo.com</code> / <code>demo123</code></p>
+            </div>
+        </div>
+    </div>
+</div>

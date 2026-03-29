@@ -1,0 +1,113 @@
+@model StepStore.ViewModels.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Panel Administrativo";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="ss-title mb-0">Panel Administrativo</h2>
+        <p class="text-muted">Gestión completa de StepStore</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("Productos","Admin")" class="btn ss-btn-outline">Productos</a>
+        <a href="@Url.Action("Pedidos","Admin")" class="btn ss-btn-outline">Pedidos</a>
+        <a href="@Url.Action("CrearProducto","Admin")" class="btn ss-btn-primary">Nuevo Producto</a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="ss-stat-card">
+            <div class="ss-stat-icon">📦</div>
+            <div class="ss-stat-value">@Model.TotalProductos</div>
+            <div class="ss-stat-label">Productos Activos</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="ss-stat-card">
+            <div class="ss-stat-icon">🛒</div>
+            <div class="ss-stat-value">@Model.TotalPedidos</div>
+            <div class="ss-stat-label">Total Pedidos</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="ss-stat-card" style="border-color:var(--ss-accent)">
+            <div class="ss-stat-icon">💰</div>
+            <div class="ss-stat-value ss-accent">$@Model.TotalIngresos.ToString("N0")</div>
+            <div class="ss-stat-label">Ingresos Totales</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="ss-stat-card">
+            <div class="ss-stat-icon">👥</div>
+            <div class="ss-stat-value">@Model.TotalUsuarios</div>
+            <div class="ss-stat-label">Usuarios Registrados</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Últimos pedidos -->
+    <div class="col-lg-7">
+        <div class="ss-card">
+            <div class="d-flex justify-content-between mb-3">
+                <h5 class="fw-bold mb-0">Ultimos Pedidos</h5>
+                <a href="@Url.Action("Pedidos","Admin")" class="ss-link small">Ver todos →</a>
+            </div>
+            @if (Model.UltimosPedidos.Any())
+            {
+                <table class="table ss-table">
+                    <thead>
+                        <tr>
+                            <th>N° Pedido</th>
+                            <th>Cliente</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.UltimosPedidos)
+                        {
+                            <tr>
+                                <td class="ss-accent fw-bold">@p.NumeroPedido</td>
+                                <td>@(p.Usuario.Nombre ?? "—")</td>
+                                <td>$@p.Total.ToString("N0")</td>
+                                <td>
+                                    <span class="ss-estado-badge ss-estado-@p.Estado.Replace(" ","").ToLower()">
+                                        @p.Estado
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted text-center py-3">Sin pedidos aun.</p>
+            }
+        </div>
+    </div>
+
+    <!-- Bajo stock -->
+    <div class="col-lg-5">
+        <div class="ss-card">
+            <h5 class="fw-bold mb-3">Productos Bajo Stock</h5>
+            @if (Model.ProductosBajoStock.Any())
+            {
+                foreach (var p in Model.ProductosBajoStock)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom" style="border-color:var(--ss-border)!important">
+                        <span>@p.Icono @p.Nombre</span>
+                        <span class="fw-bold text-danger">@p.Stock uds.</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-success text-center py-3">✓ Todo el stock en orden</p>
+            }
+        </div>
+    </div>
+</div>

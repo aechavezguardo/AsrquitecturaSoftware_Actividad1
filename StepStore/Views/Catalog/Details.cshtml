@@ -1,0 +1,117 @@
+@model StepStore.ViewModels.ProductoViewModel
+@{
+    ViewBag.Title = Model.Producto.Nombre;
+    var p = Model.Producto;
+}
+
+<div class="mb-3">
+    <a href="@Url.Action("Index","Catalog")" class="btn ss-btn-outline btn-sm">← Volver al catalogo</a>
+</div>
+
+<div class="row g-4">
+    <!-- Imagen / Ícono -->
+    <div class="col-md-5">
+        <div class="ss-product-detail-icon">@p.Icono</div>
+    </div>
+
+    <!-- Info -->
+    <div class="col-md-7">
+        <span class="ss-badge ss-badge-@(p.Categoria == "Deportivos" ? "sport" : p.Categoria == "Casuales" ? "casual" : "formal") mb-2">
+            @p.Categoria
+        </span>
+        <p class="text-muted mb-1">@p.Marca</p>
+        <h1 class="ss-title mb-2">@p.Nombre</h1>
+        <p class="text-muted mb-3">@p.Descripcion</p>
+        <p class="text-muted mb-3">⭐ @p.Rating · Stock disponible: <strong class="@(p.Stock < 5 ? "text-danger" : "text-success")">@p.Stock</strong></p>
+        <div class="ss-price-lg mb-4">$@p.Precio.ToString("N0")</div>
+
+        @if (p.Stock > 0)
+        {
+            using (Html.BeginForm("Agregar", "Cart", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productoId" value="@p.ProductoId" />
+
+                <!-- Tallas -->
+                <div class="mb-3">
+                    <label class="ss-label mb-2">Talla</label>
+                    <div class="d-flex flex-wrap gap-2" id="tallas-container">
+                        @foreach (var t in p.ListaTallas)
+                        {
+                            <label class="ss-size-tag">
+                                <input type="radio" name="talla" value="@t" @(t == p.ListaTallas.FirstOrDefault() ? "checked" : "") hidden />
+                                @t
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <!-- Colores -->
+                <div class="mb-3">
+                    <label class="ss-label mb-2">Color</label>
+                    <div class="d-flex flex-wrap gap-2" id="colores-container">
+                        @foreach (var c in p.ListaColores)
+                        {
+                            <label class="ss-color-tag">
+                                <input type="radio" name="color" value="@c" @(c == p.ListaColores.FirstOrDefault() ? "checked" : "") hidden />
+                                @c
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <!-- Cantidad -->
+                <div class="mb-4">
+                    <label class="ss-label mb-2">Cantidad</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" class="btn ss-btn-outline ss-qty-btn" onclick="cambiarCantidad(-1)">−</button>
+                        <input type="number" name="cantidad" id="cantidad" value="1" min="1" max="@p.Stock"
+                               class="form-control ss-input text-center" style="width:80px" readonly />
+                        <button type="button" class="btn ss-btn-outline ss-qty-btn" onclick="cambiarCantidad(1)">+</button>
+                        <span class="text-muted">de @p.Stock disponibles</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn ss-btn-primary w-100 py-3 fs-5">
+                    Agregar al Carrito
+                </button>
+            }
+        }
+        else
+        {
+            <div class="ss-alert-danger p-3 rounded mb-3">
+                Este producto esta agotado temporalmente.
+            </div>
+        }
+    </div>
+</div>
+
+@section scripts {
+<script>
+    // Tallas interactivas
+    document.querySelectorAll('#tallas-container label').forEach(function(label) {
+        label.addEventListener('click', function() {
+            document.querySelectorAll('#tallas-container label').forEach(l => l.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+        if (label.querySelector('input').checked) label.classList.add('selected');
+    });
+
+    // Colores interactivos
+    document.querySelectorAll('#colores-container label').forEach(function(label) {
+        label.addEventListener('click', function() {
+            document.querySelectorAll('#colores-container label').forEach(l => l.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+        if (label.querySelector('input').checked) label.classList.add('selected');
+    });
+
+    // Cantidad
+    function cambiarCantidad(delta) {
+        var input = document.getElementById('cantidad');
+        var val = parseInt(input.value) + delta;
+        var max = parseInt(input.max);
+        if (val >= 1 && val <= max) input.value = val;
+    }
+</script>
+}

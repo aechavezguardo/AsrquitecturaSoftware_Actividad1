@@ -1,0 +1,71 @@
+@model IEnumerable<StepStore.Models.Producto>
+@{
+    ViewBag.Title = "Gestión de Productos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="ss-title mb-0">Inventario de Productos</h2>
+        <p class="text-muted">@Model.Count() productos activos</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("Index","Admin")" class="btn ss-btn-outline">Dashboard</a>
+        <a href="@Url.Action("CrearProducto","Admin")" class="btn ss-btn-primary">Nuevo Producto</a>
+    </div>
+</div>
+
+<div class="ss-card p-0" style="overflow:hidden">
+    <div class="table-responsive">
+        <table class="table ss-table mb-0">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Producto</th>
+                    <th>Categoria</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Rating</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td style="font-size:1.8rem">@p.Icono</td>
+                        <td>
+                            <p class="fw-bold mb-0">@p.Nombre</p>
+                            <small class="text-muted">@p.Marca</small>
+                        </td>
+                        <td>
+                            <span class="ss-badge ss-badge-@(p.Categoria == "Deportivos" ? "sport" : p.Categoria == "Casuales" ? "casual" : "formal")">
+                                @p.Categoria
+                            </span>
+                        </td>
+                        <td class="ss-accent fw-bold">$@p.Precio.ToString("N0")</td>
+                        <td>
+                            <span class="fw-bold @(p.Stock < 5 ? "text-danger" : p.Stock < 10 ? "text-warning" : "text-success")">
+                                @p.Stock
+                            </span>
+                        </td>
+                        <td>★ @p.Rating</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="@Url.Action("EditarProducto","Admin",new{id=p.ProductoId})"
+                                   class="btn ss-btn-outline btn-sm">Editar</a>
+                                @using (Html.BeginForm("EliminarProducto", "Admin", new { id = p.ProductoId }, FormMethod.Post, new { @class = "d-inline" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn ss-btn-danger btn-sm"
+                                            onclick="return confirm('¿Eliminar @p.Nombre?')">
+                                        X
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

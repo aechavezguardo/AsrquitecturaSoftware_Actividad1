@@ -1,0 +1,10 @@
+/* Bootstrap 5.2.3 - Este archivo se descarga automáticamente con NuGet al abrir el proyecto en Visual Studio.
+   
+   Al restaurar los paquetes NuGet (botón derecho en la solución → Restore NuGet Packages),
+   Bootstrap se instalará en la carpeta Content/css/ automáticamente.
+   
+   Alternativamente, el _Layout.cshtml incluye los CDN de Bootstrap como fallback.
+   
+   Para instalar manualmente:
+   PM> Install-Package bootstrap -Version 5.2.3
+*/

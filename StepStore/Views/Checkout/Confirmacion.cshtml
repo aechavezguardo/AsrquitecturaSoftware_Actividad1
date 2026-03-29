@@ -1,0 +1,76 @@
+@model StepStore.ViewModels.ConfirmacionViewModel
+@{
+    ViewBag.Title = "Pedido Confirmado";
+    var p = Model.Pedido;
+}
+
+<div class="text-center py-4">
+    <div style="font-size:5rem">🎉</div>
+    <h2 class="ss-title mt-3" style="color:var(--ss-accent)">¡Pedido Confirmado!</h2>
+    <p class="text-muted fs-5">@Model.Mensaje</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="ss-card mb-4">
+            <div class="row mb-3">
+                <div class="col-6">
+                    <p class="text-muted small mb-0">Numero de Pedido</p>
+                    <p class="fw-bold ss-accent">@p.NumeroPedido</p>
+                </div>
+                <div class="col-6 text-end">
+                    <p class="text-muted small mb-0">Estado</p>
+                    <span class="ss-badge ss-badge-pendiente">@p.Estado</span>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-6">
+                    <p class="text-muted small mb-0">Metodo de Pago</p>
+                    <p class="fw-bold">@p.MetodoPago</p>
+                </div>
+                <div class="col-6 text-end">
+                    <p class="text-muted small mb-0">Fecha</p>
+                    <p class="fw-bold">@p.FechaPedido.ToString("dd/MM/yyyy")</p>
+                </div>
+            </div>
+            <div class="mb-3">
+                <p class="text-muted small mb-0">Direccion de Entrega</p>
+                <p class="fw-bold">📍 @p.DireccionEntrega, @p.Ciudad, @p.Departamento</p>
+            </div>
+
+            <hr class="ss-divider" />
+
+            @if (p.Items != null)
+            {
+                foreach (var item in p.Items)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>
+                            @(item.Producto.Icono ?? "")
+                            @(item.Producto.Nombre ?? "Producto")
+                            <small class="text-muted">· Talla @item.Talla · x@item.Cantidad</small>
+                        </span>
+                        <span class="fw-bold">$@item.Subtotal.ToString("N0")</span>
+                    </div>
+                }
+            }
+
+            <hr class="ss-divider" />
+
+            <div class="d-flex justify-content-between">
+                <span class="fw-bold fs-5">Total a pagar</span>
+                <span class="ss-price fs-4">$@p.Total.ToString("N0")</span>
+            </div>
+
+            <div class="ss-demo-box mt-3">
+                <p class="mb-0">⏱ Tiempo estimado de entrega: <strong>3–5 dias habiles</strong></p>
+                <p class="mb-0 text-muted small">Pagaras en efectivo al recibir tu pedido.</p>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="@Url.Action("Index","Catalog")" class="btn ss-btn-primary">Seguir Comprando</a>
+            <a href="@Url.Action("Historial","Checkout")" class="btn ss-btn-outline">Ver Mis Pedidos</a>
+        </div>
+    </div>
+</div>

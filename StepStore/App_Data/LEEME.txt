@@ -1,0 +1,5 @@
+La base de datos StepStore.mdf se genera automáticamente 
+al ejecutar el proyecto por primera vez en Visual Studio.
+
+Entity Framework (Code First) crea todas las tablas y 
+carga los datos semilla definidos en StepStoreDbInitializer.

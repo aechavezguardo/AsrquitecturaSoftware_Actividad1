@@ -1,0 +1,79 @@
+@model StepStore.ViewModels.AdminProductoViewModel
+@{
+    ViewBag.Title = "Editar Producto";
+    int productoId = ViewBag.ProductoId;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="ss-title mb-0">Editar Producto</h2>
+    <a href="@Url.Action("Productos","Admin")" class="btn ss-btn-outline">Volver</a>
+</div>
+
+@Html.ValidationSummary(true, "", new { @class = "ss-alert-danger p-3 rounded mb-3" })
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="ss-card">
+            @using (Html.BeginForm("EditarProducto", "Admin", new { id = productoId }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label ss-label">Nombre del Producto *</label>
+                        @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control ss-input" })
+                        @Html.ValidationMessageFor(m => m.Nombre, "", new { @class = "ss-val-msg" })
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label ss-label">Icono</label>
+                        @Html.DropDownListFor(m => m.Icono,
+                                      new SelectList(new[] { "👟", "👞", "🥾", "🥿" }, Model.Icono),
+                                      new { @class = "form-select ss-input" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">Marca *</label>
+                        @Html.TextBoxFor(m => m.Marca, new { @class = "form-control ss-input" })
+                        @Html.ValidationMessageFor(m => m.Marca, "", new { @class = "ss-val-msg" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">Categoria *</label>
+                        @Html.DropDownListFor(m => m.Categoria,
+                                      new SelectList(new[] { "Deportivos", "Casuales", "Formales" }, Model.Categoria),
+                                      new { @class = "form-select ss-input" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">Precio (COP) *</label>
+                        @Html.TextBoxFor(m => m.Precio, new { @class = "form-control ss-input", type = "number" })
+                        @Html.ValidationMessageFor(m => m.Precio, "", new { @class = "ss-val-msg" })
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label ss-label">Stock *</label>
+                        @Html.TextBoxFor(m => m.Stock, new { @class = "form-control ss-input", type = "number", min = "0" })
+                        @Html.ValidationMessageFor(m => m.Stock, "", new { @class = "ss-val-msg" })
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label ss-label">Rating</label>
+                        @Html.TextBoxFor(m => m.Rating, new { @class = "form-control ss-input", type = "number", min = "1", max = "5", step = "0.1" })
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label ss-label">Descripcion</label>
+                        @Html.TextAreaFor(m => m.Descripcion, 3, 0, new { @class = "form-control ss-input" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">Tallas (separadas por coma)</label>
+                        @Html.TextBoxFor(m => m.Tallas, new { @class = "form-control ss-input" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">Colores (separados por coma)</label>
+                        @Html.TextBoxFor(m => m.Colores, new { @class = "form-control ss-input" })
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn ss-btn-primary px-4 py-2">Guardar Cambios</button>
+                    <a href="@Url.Action("Productos","Admin")" class="btn ss-btn-outline px-4 py-2">Cancelar</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

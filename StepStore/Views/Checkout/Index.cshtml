@@ -1,0 +1,105 @@
+@model StepStore.ViewModels.CheckoutViewModel
+@{
+    ViewBag.Title = "Finalizar Compra";
+}
+
+<h2 class="ss-title mb-4">Finalizar Compra</h2>
+
+<!-- Pasos -->
+<div class="ss-steps mb-4">
+    <div class="ss-step active"><span>1</span> Dirección</div>
+    <div class="ss-step-line"></div>
+    <div class="ss-step active"><span>2</span> Pago</div>
+    <div class="ss-step-line"></div>
+    <div class="ss-step"><span>3</span> Confirmación</div>
+</div>
+
+@Html.ValidationSummary(true, "", new { @class = "ss-alert-danger p-3 rounded mb-3" })
+
+@using (Html.BeginForm("Confirmar", "Checkout", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row g-4">
+        <!-- Formulario -->
+        <div class="col-lg-7">
+
+            <!-- Dirección -->
+            <div class="ss-card mb-4">
+                <h5 class="fw-bold mb-3">Direccion de Entrega</h5>
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.DireccionEntrega, new { @class = "form-label ss-label" })
+                    @Html.TextBoxFor(m => m.DireccionEntrega, new { @class = "form-control ss-input", placeholder = "Calle 45 #23-10, Barrio El Prado" })
+                    @Html.ValidationMessageFor(m => m.DireccionEntrega, "", new { @class = "ss-val-msg" })
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.Ciudad, new { @class = "form-label ss-label" })
+                        @Html.TextBoxFor(m => m.Ciudad, new { @class = "form-control ss-input", placeholder = "Bogotá" })
+                        @Html.ValidationMessageFor(m => m.Ciudad, "", new { @class = "ss-val-msg" })
+                    </div>
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.Departamento, new { @class = "form-label ss-label" })
+                        @Html.TextBoxFor(m => m.Departamento, new { @class = "form-control ss-input", placeholder = "Cundinamarca" })
+                        @Html.ValidationMessageFor(m => m.Departamento, "", new { @class = "ss-val-msg" })
+                    </div>
+                </div>
+            </div>
+
+            <!-- Método de pago -->
+            <div class="ss-card">
+                <h5 class="fw-bold mb-3">Metodo de Pago</h5>
+                <div class="ss-payment-option selected">
+                    <input type="radio" name="MetodoPago" value="contraentrega" checked id="pago-ce" hidden />
+                    <label for="pago-ce" class="d-flex align-items-center gap-3 w-100" style="cursor:pointer">
+                        <span style="font-size:2rem"></span>
+                        <div>
+                            <p class="fw-bold mb-0">Contra Entrega</p>
+                            <p class="text-muted small mb-0">Paga en efectivo cuando recibas tu pedido. Sin cargos adicionales.</p>
+                        </div>
+                        <span class="ms-auto text-success fw-bold">✓ Seleccionado</span>
+                    </label>
+                </div>
+                <p class="text-muted small mt-3">
+                    <em>En una version futura se integraran PSE, tarjetas y Nequi.</em>
+                </p>
+            </div>
+        </div>
+
+        <!-- Resumen del pedido -->
+        <div class="col-lg-5">
+            <div class="ss-card ss-summary-sticky">
+                <h5 class="fw-bold mb-3">Resumen</h5>
+                @if (Model.Items != null)
+                {
+                    foreach (var item in Model.Items)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>
+                                @item.Icono @item.NombreProducto
+                                <small class="text-muted d-block">T:@item.TallaSeleccionada · x@item.Cantidad</small>
+                            </span>
+                            <span class="text-nowrap">$@item.Subtotal.ToString("N0")</span>
+                        </div>
+                    }
+                }
+                <hr class="ss-divider" />
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Envio</span>
+                    <span class="text-success fw-bold">GRATIS</span>
+                </div>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-bold fs-5">Total</span>
+                    <span class="ss-price fs-4">$@Model.Total.ToString("N0")</span>
+                </div>
+
+                <button type="submit" class="btn ss-btn-primary w-100 py-3 fs-5">
+                    Confirmar Pedido
+                </button>
+                <a href="@Url.Action("Index","Cart")" class="btn ss-btn-outline w-100 mt-2">
+                    Editar carrito
+                </a>
+            </div>
+        </div>
+    </div>
+}

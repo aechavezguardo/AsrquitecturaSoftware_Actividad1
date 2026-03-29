@@ -1,0 +1,122 @@
+@model StepStore.ViewModels.CarritoViewModel
+@{
+    ViewBag.Title = "Mi Carrito";
+}
+
+<h2 class="ss-title mb-4">Mi Carrito</h2>
+
+@if (Model.Items == null || !Model.Items.Any())
+{
+    <div class="text-center py-5">
+        <h4 class="mt-3">Tu carrito esta vacio</h4>
+        <p class="text-muted">Agrega productos del catalogo para continuar</p>
+        <a href="@Url.Action("Index","Catalog")" class="btn ss-btn-primary mt-3">Ver Catalogo</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <!-- Items -->
+        <div class="col-lg-8">
+            @foreach (var item in Model.Items)
+            {
+                <div class="ss-cart-item mb-3">
+                    <div class="ss-cart-icon">@item.Icono</div>
+                    <div class="ss-cart-info flex-grow-1">
+                        <p class="text-muted small mb-0">@item.Marca</p>
+                        <h6 class="mb-0">@item.NombreProducto</h6>
+                        <small class="text-muted">Talla: @item.TallaSeleccionada Color: @item.ColorSeleccionado</small>
+                        <div class="ss-price mt-1">$@item.Precio.ToString("N0")</div>
+                    </div>
+                    <div class="ss-cart-controls">
+                        <!-- Actualizar cantidad -->
+                        @using (Html.BeginForm("Actualizar", "Cart", FormMethod.Post, new { @class = "d-flex align-items-center gap-2" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productoId" value="@item.ProductoId" />
+                            <input type="hidden" name="talla" value="@item.TallaSeleccionada" />
+                            <input type="hidden" name="color" value="@item.ColorSeleccionado" />
+                            <button type="submit" name="cantidad" value="@(item.Cantidad - 1)"
+                                    class="btn ss-btn-outline ss-qty-btn">
+                                −
+                            </button>
+                            <span class="fw-bold px-2">@item.Cantidad</span>
+                            <button type="submit" name="cantidad" value="@(item.Cantidad + 1)"
+                                    class="btn ss-btn-outline ss-qty-btn">
+                                +
+                            </button>
+                        }
+                        <!-- Eliminar -->
+                        @using (Html.BeginForm("Eliminar", "Cart", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productoId" value="@item.ProductoId" />
+                            <input type="hidden" name="talla" value="@item.TallaSeleccionada" />
+                            <input type="hidden" name="color" value="@item.ColorSeleccionado" />
+                            <button type="submit" class="btn ss-btn-danger btn-sm ms-2"
+                                    onclick="return confirm('¿Eliminar este producto?')">
+                                X
+                            </button>
+                        }
+                    </div>
+                    <div class="ss-cart-subtotal">
+                        $@item.Subtotal.ToString("N0")
+                    </div>
+                </div>
+            }
+
+            <!-- Vaciar carrito -->
+            <div class="mt-2">
+                @using (Html.BeginForm("Vaciar", "Cart", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn ss-btn-outline btn-sm"
+                            onclick="return confirm('¿Vaciar todo el carrito?')">
+                        Vaciar carrito
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="col-lg-4">
+            <div class="ss-card ss-summary-sticky">
+                <h5 class="fw-bold mb-4">Resumen del Pedido</h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Subtotal (@Model.TotalItems productos)</span>
+                    <span>$@Model.Total.ToString("N0")</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Envio</span>
+                    <span class="text-success fw-bold">GRATIS</span>
+                </div>
+
+                <hr class="ss-divider" />
+
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-bold fs-5">Total</span>
+                    <span class="ss-price fs-4">$@Model.Total.ToString("N0")</span>
+                </div>
+
+                @if (Request.IsAuthenticated)
+                {
+                    <a href="@Url.Action("Index","Checkout")" class="btn ss-btn-primary w-100 py-3">
+                        Proceder al Pago
+                    </a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login","Account",new{returnUrl=Url.Action("Index","Checkout")})"
+                       class="btn ss-btn-primary w-100 py-3">
+                        Iniciar Sesion para Pagar
+                    </a>
+                }
+
+                <a href="@Url.Action("Index","Catalog")" class="btn ss-btn-outline w-100 mt-2">
+                    Seguir comprando
+                </a>
+            </div>
+        </div>
+    </div>
+}

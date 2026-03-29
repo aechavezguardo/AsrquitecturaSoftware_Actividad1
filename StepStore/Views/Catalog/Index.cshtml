@@ -1,0 +1,143 @@
+@model StepStore.ViewModels.CatalogoViewModel
+@{
+    ViewBag.Title = "Catalogo de Zapatos";
+}
+
+<!-- HERO -->
+<div class="ss-hero text-center py-5 mb-4">
+    <h1 class="ss-hero-title">Cada Paso,<br /><span class="ss-accent">Una Historia.</span></h1>
+    <p class="text-muted mt-2">La mejor coleccion de calzado en Colombia</p>
+</div>
+
+<!-- FILTROS -->
+@using (Html.BeginForm("Index", "Catalog", FormMethod.Get, new { @class = "mb-4" }))
+{
+    <div class="ss-card mb-4">
+        <p class="ss-section-label mb-3">FILTROS</p>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="ss-label">Buscar</label>
+                <input type="text" name="busqueda" value="@Model.Busqueda"
+                       class="form-control ss-input" placeholder="Nombre o marca..." />
+            </div>
+            <div class="col-md-2">
+                <label class="ss-label">Categoria</label>
+                <select name="categoria" class="form-select ss-input">
+                    <option value="">Todas</option>
+                    @foreach (var cat in new[] { "Deportivos", "Casuales", "Formales" })
+                    {
+                        <option value="@cat" @(Model.Categoria == cat ? "selected" : "")>@cat</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="ss-label">Marca</label>
+                <select name="marca" class="form-select ss-input">
+                    <option value="">Todas</option>
+                    @foreach (var m in Model.Marcas)
+                    {
+                        <option value="@m" @(Model.Marca == m ? "selected" : "")>@m</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="ss-label">Color</label>
+                <select name="color" class="form-select ss-input">
+                    <option value="">Todos</option>
+                    @foreach (var c in Model.Colores)
+                    {
+                        <option value="@c" @(Model.Color == c ? "selected" : "")>@c</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="ss-label">Talla</label>
+                <select name="talla" class="form-select ss-input">
+                    <option value="">Todas</option>
+                    @foreach (var t in new[] { "36", "37", "38", "39", "40", "41", "42", "43", "44" })
+                    {
+                        <option value="@t" @(Model.Talla == t ? "selected" : "")>@t</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn ss-btn-primary w-100">Buscar</button>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <label class="ss-label">
+                    Precio máximo:
+                    <strong class="ss-accent" id="precio-label">
+                        $@((Model.PrecioMax ?? 600000).ToString("N0"))
+                    </strong>
+                </label>
+                <input type="range" name="precioMax" min="50000" max="600000" step="10000"
+                       value="@(Model.PrecioMax ?? 600000)"
+                       class="form-range ss-range"
+                       oninput="document.getElementById('precio-label').textContent = '$' + Number(this.value).toLocaleString('es-CO')" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <a href="@Url.Action("Index","Catalog")" class="btn ss-btn-outline w-100">Limpiar</a>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- CONTEO -->
+<p class="text-muted mb-3">
+    <strong class="ss-accent">@Model.Productos.Count()</strong>
+    producto@(Model.Productos.Count() != 1 ? "s" : "") encontrado@(Model.Productos.Count() != 1 ? "s" : "")
+</p>
+
+<!-- GRID PRODUCTOS -->
+@if (Model.Productos.Any())
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        @foreach (var p in Model.Productos)
+        {
+            <div class="col">
+                <div class="ss-product-card h-100">
+                    <a href="@Url.Action("Details","Catalog",new{id=p.ProductoId})" class="text-decoration-none">
+                        <div class="ss-product-icon">@p.Icono</div>
+                    </a>
+                    <div class="ss-product-body">
+                        <span class="ss-badge ss-badge-@(p.Categoria == "Deportivos" ? "sport" : p.Categoria == "Casuales" ? "casual" : "formal")">
+                            @p.Categoria
+                        </span>
+                        <p class="ss-product-brand">@p.Marca</p>
+                        <h5 class="ss-product-name">
+                            <a href="@Url.Action("Details","Catalog",new{id=p.ProductoId})" class="text-decoration-none text-white">
+                                @p.Nombre
+                            </a>
+                        </h5>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="ss-price">$@p.Precio.ToString("N0")</span>
+                            <small class="text-muted">★ @p.Rating | @p.Stock uds.</small>
+                        </div>
+                        @using (Html.BeginForm("Agregar", "Cart", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productoId" value="@p.ProductoId" />
+                            <input type="hidden" name="cantidad" value="1" />
+                            <input type="hidden" name="talla" value="@(p.ListaTallas.FirstOrDefault() ?? "")" />
+                            <input type="hidden" name="color" value="@(p.ListaColores.FirstOrDefault() ?? "")" />
+                            <button type="submit" class="btn ss-btn-primary w-100 ss-btn-agregar"
+                                    @(p.Stock == 0 ? "disabled" : "")>
+                                @(p.Stock == 0 ? "Sin Stock" : "+ Agregar al Carrito")
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <h4 class="mt-3 text-muted">No se encontraron productos</h4>
+        <p class="text-muted">Intenta con otros filtros</p>
+        <a href="@Url.Action("Index","Catalog")" class="btn ss-btn-primary mt-2">Ver todo el catalogo</a>
+    </div>
+}
